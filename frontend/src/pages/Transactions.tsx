@@ -14,7 +14,6 @@ import styles from './Transactions.module.css'
 interface Category {
   id: string
   name: string
-  type: 'INCOME' | 'EXPENSE'
 }
 
 interface Transaction {
@@ -136,9 +135,9 @@ export function Transactions() {
           description: txDesc,
           amount: Number(txAmount.replace(',', '.')),
           type: txType,
-          categoryId: txCategory,
-          groupId: currentGroupId,
-          date: txDate,
+          category_id: txCategory,
+          group_id: currentGroupId,
+          date: `${txDate}T12:00:00.000Z`,
         }),
       })
       if (response.ok) {
@@ -149,7 +148,7 @@ export function Transactions() {
         setFeedbackSuccess('Lançamento criado com sucesso.')
       } else {
         const err = await response.json()
-        setFeedbackError(err.error || 'Erro ao criar lançamento')
+        setFeedbackError(typeof err?.error === 'string' ? err.error : 'Erro ao criar lançamento')
       }
     } catch {
       setFeedbackError('Erro de conexão ao criar lançamento')
@@ -167,7 +166,7 @@ export function Transactions() {
     try {
       const response = await apiFetch('/ai/parse-transaction', {
         method: 'POST',
-        body: JSON.stringify({ text: aiText.trim(), groupId: currentGroupId }),
+        body: JSON.stringify({ text: aiText.trim(), group_id: currentGroupId }),
       })
       const data = await response.json()
       if (response.ok) {
@@ -178,7 +177,7 @@ export function Transactions() {
           `IA registrou: ${data.ai_raw_data.description} (${formatCurrency(data.ai_raw_data.amount)})`
         )
       } else {
-        setFeedbackError(data.error || 'Erro ao processar com a IA')
+        setFeedbackError(typeof data?.error === 'string' ? data.error : 'Erro ao processar com a IA')
       }
     } catch {
       setFeedbackError('Erro de conexão ao usar a Inteligência Artificial')
@@ -346,11 +345,9 @@ export function Transactions() {
                 <label>Categoria</label>
                 <select value={txCategory} onChange={(e) => setTxCategory(e.target.value)} required>
                   <option value="">Selecione...</option>
-                  {categories
-                    .filter((c) => c.type === txType)
-                    .map((c) => (
-                      <option key={c.id} value={c.id}>{c.name}</option>
-                    ))}
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))}
                 </select>
               </div>
               <div className={styles.field}>
