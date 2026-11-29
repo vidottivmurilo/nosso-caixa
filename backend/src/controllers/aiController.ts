@@ -50,26 +50,49 @@ O JSON deve seguir EXATAMENTE esta estrutura:
   "date": "Data que a transação ocorreu ou a primeira parcela vence, no formato YYYY-MM-DDT12:00:00Z (utilize sempre o horário 12:00:00Z para evitar problemas de fuso horário). Se não for informada, use a data de hoje (${todayStr}T12:00:00Z)" (string)
 }`;
 
-            // 4. Inicializa o cliente do Gemini
-            // Em testes, isso será mockado. Em produção, passamos o objeto (mesmo que vazio para usar process.env default, ou explicito).
-            const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || '' });
+            // 4. Valida chave da API e inicializa o cliente do Gemini
+            const AI_UNAVAILABLE_MESSAGE = 'Assistente de IA indisponível no momento. Tente novamente ou use o lançamento manual.';
+            const apiKey = process.env.GEMINI_API_KEY?.trim();
+
+            if (!apiKey) {
+                return res.status(503).json({ error: AI_UNAVAILABLE_MESSAGE });
+            }
+
+            const ai = new GoogleGenAI({ apiKey });
+
+            const modelsToTry = Array.from(
+                new Set(
+                    [process.env.GEMINI_MODEL?.trim(), 'gemini-3.8-flash', 'gemini-3.5-flash-lite'].filter(
+                        (m): m is string => Boolean(m)
+                    )
+                )
+            );
 
             let aiResponseText = "";
+            let lastError: unknown = null;
 
-            try {
-                const response = await ai.models.generateContent({
-                    model: 'gemini-3.7-flash',
-                    contents: data.text,
-                    config: {
-                        systemInstruction: systemPrompt,
-                        temperature: 0.1, // Temperatura baixa para ser estritamente técnico e previsível
-                        responseMimeType: 'application/json'
-                    }
-                });
-                aiResponseText = response.text || "";
-            } catch (error) {
-                console.error("Erro na API do Google:", error);
-                return res.status(500).json({ error: 'Erro ao se comunicar com a Inteligência Artificial.' });
+            for (const model of modelsToTry) {
+                try {
+                    const response = await ai.models.generateContent({
+                        model,
+                        contents: data.text,
+                        config: {
+                            systemInstruction: systemPrompt,
+                            temperature: 0.1, // Temperatura baixa para ser estritamente técnico e previsível
+                            responseMimeType: 'application/json'
+                        }
+                    });
+                    aiResponseText = response.text || "";
+                    lastError = null;
+                    break;
+                } catch (error) {
+                    lastError = error;
+                }
+            }
+
+            if (lastError !== null) {
+                console.error("Erro na API do Google ao tentar modelos:", modelsToTry, lastError);
+                return res.status(503).json({ error: AI_UNAVAILABLE_MESSAGE });
             }
 
             // 5. Tenta fazer o parse do JSON retornado
@@ -102,17 +125,39 @@ O JSON deve seguir EXATAMENTE esta estrutura:
                 return res.status(400).json({ error: `Categoria "${parsedAiData.category}" não foi encontrada no sistema.` });
             }
 
-            // 8. Roteamento: É Parcelamento ou Transação simples?
+            // 8. Valida a data retornada pela IA antes de persistir
+            const startDate = new Date(parsedAiData.date);
+            if (Number.isNaN(startDate.getTime())) {
+                return res.status(400).json({ error: 'Data inválida retornada pela IA.' });
+            }
+
+            // 9. Roteamento: É Parcelamento ou Transação simples?
             if (parsedAiData.is_installment && parsedAiData.installments_count && parsedAiData.installments_count > 1) {
                 // Criação de Parcelamento
                 const installmentValue = parsedAiData.amount / parsedAiData.installments_count;
-                const startDate = new Date(parsedAiData.date);
                 const installmentId = crypto.randomUUID();
                 const transactionsData = [];
 
+                const startYear = startDate.getUTCFullYear();
+                const startMonth = startDate.getUTCMonth();
+                const originalDay = startDate.getUTCDate();
+
                 for (let i = 0; i < parsedAiData.installments_count; i++) {
-                    const transactionDate = new Date(startDate);
-                    transactionDate.setMonth(transactionDate.getMonth() + i);
+                    const targetMonthIndex = startMonth + i;
+                    const targetYear = startYear + Math.floor(targetMonthIndex / 12);
+                    const targetMonth = ((targetMonthIndex % 12) + 12) % 12;
+                    const lastDayOfTargetMonth = new Date(Date.UTC(targetYear, targetMonth + 1, 0)).getUTCDate();
+                    const clampedDay = Math.min(originalDay, lastDayOfTargetMonth);
+
+                    const transactionDate = new Date(Date.UTC(
+                        targetYear,
+                        targetMonth,
+                        clampedDay,
+                        startDate.getUTCHours(),
+                        startDate.getUTCMinutes(),
+                        startDate.getUTCSeconds(),
+                        startDate.getUTCMilliseconds()
+                    ));
 
                     transactionsData.push({
                         group_id: data.group_id,
