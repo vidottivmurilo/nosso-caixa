@@ -1,0 +1,22 @@
+{
+  "name": "Nosso Caixa",
+  "short_name": "Nosso Caixa",
+  "description": "Gestão financeira pessoal e familiar por grupos",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0F1412",
+  "theme_color": "#0D9488",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}
