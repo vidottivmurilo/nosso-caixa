@@ -389,7 +389,8 @@
                     }
                 },
                 "responses": {
-                    "201": { "description": "Transação (Simples ou Parcelada) interpretada e criada no banco" }
+                    "201": { "description": "Transação (Simples ou Parcelada) interpretada e criada no banco" },
+                    "503": { "description": "Assistente de IA indisponível no momento (chave ausente ou falha no provedor)" }
                 }
             }
         }
