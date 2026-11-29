@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { apiFetch } from '../services/api'
 import { useAuthStore } from '../store/useAuthStore'
+import { UserPlusIcon } from '../components/ui/Icons'
 import styles from './Groups.module.css'
 
 interface Group {
@@ -18,6 +19,9 @@ export function Groups() {
   const [loading, setLoading] = useState(true)
   const [newGroupName, setNewGroupName] = useState('')
   const [creating, setCreating] = useState(false)
+  const [inviteGroupId, setInviteGroupId] = useState<string | null>(null)
+  const [inviteEmail, setInviteEmail] = useState('')
+  const [inviting, setInviting] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
 
@@ -79,7 +83,7 @@ export function Groups() {
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Erro ao criar grupo')
       setNewGroupName('')
-      setSuccess(`Grupo "${data.name}" criado com sucesso.`)
+      setSuccess(`Grupo "${data.group?.name || newGroupName.trim()}" criado com sucesso.`)
       await loadGroups()
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Erro ao criar grupo')
@@ -91,6 +95,29 @@ export function Groups() {
   const handleSelectGroup = (group: Group) => {
     setCurrentGroup(group.id, group.name)
     navigate('/dashboard')
+  }
+
+  const handleInviteMember = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!inviteGroupId || !inviteEmail.trim()) return
+    setError('')
+    setSuccess('')
+    setInviting(true)
+    try {
+      const res = await apiFetch(`/groups/${inviteGroupId}/invite`, {
+        method: 'POST',
+        body: JSON.stringify({ email: inviteEmail.trim() }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || 'Erro ao enviar convite')
+      setSuccess(data.message || `Convite enviado para ${inviteEmail.trim()}.`)
+      setInviteEmail('')
+      setInviteGroupId(null)
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Erro ao enviar convite')
+    } finally {
+      setInviting(false)
+    }
   }
 
   return (
@@ -140,13 +167,44 @@ export function Groups() {
                   <span className={styles.groupName}>{group.name}</span>
                   <span className={styles.badge}>{roleLabel}</span>
                 </div>
-                <button
-                  type="button"
-                  className={styles.selectBtn}
-                  onClick={() => handleSelectGroup(group)}
-                >
-                  {isActive ? 'Grupo ativo — Ir ao Dashboard' : 'Selecionar grupo'}
-                </button>
+                <div className={styles.cardActions}>
+                  <button
+                    type="button"
+                    className={styles.selectBtn}
+                    onClick={() => handleSelectGroup(group)}
+                  >
+                    {isActive ? 'Grupo ativo — Dashboard' : 'Selecionar grupo'}
+                  </button>
+                  {roleLabel === 'OWNER' && (
+                    <button
+                      type="button"
+                      className={styles.inviteBtn}
+                      onClick={() => {
+                        setInviteGroupId(inviteGroupId === group.id ? null : group.id)
+                        setInviteEmail('')
+                      }}
+                      title="Convidar membro"
+                    >
+                      <UserPlusIcon size={15} />
+                      <span>Convidar</span>
+                    </button>
+                  )}
+                </div>
+                {inviteGroupId === group.id && (
+                  <form onSubmit={handleInviteMember} className={styles.inlineForm}>
+                    <input
+                      type="email"
+                      className={styles.input}
+                      placeholder="E-mail do convidado"
+                      value={inviteEmail}
+                      onChange={(e) => setInviteEmail(e.target.value)}
+                      required
+                    />
+                    <button type="submit" className={styles.button} disabled={inviting}>
+                      {inviting ? 'Enviando...' : 'Enviar'}
+                    </button>
+                  </form>
+                )}
               </div>
             )
           })}

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuthStore } from '../store/useAuthStore'
 import { apiFetch } from '../services/api'
+import { ChevronLeftIcon, ChevronRightIcon } from '../components/ui/Icons'
 import styles from './Dashboard.module.css'
 
 interface DashboardSummary {
@@ -106,31 +107,36 @@ export function Dashboard() {
         
         <div className={styles.monthSelectorWrapper}>
           <div className={styles.monthSelector}>
-            <button onClick={handlePrevMonth} className={styles.monthButton} aria-label="Mês anterior">
-              ◀
+            <button type="button" onClick={handlePrevMonth} className={styles.monthButton} aria-label="Mês anterior">
+              <ChevronLeftIcon size={16} />
             </button>
             
-            <div className={styles.monthLabel} onClick={() => setShowPicker(!showPicker)}>
+            <button type="button" className={styles.monthLabel} onClick={() => setShowPicker(!showPicker)}>
               {currentMonthLabel} {year}
-            </div>
+            </button>
 
-            <button onClick={handleNextMonth} className={styles.monthButton} aria-label="Mês seguinte">
-              ▶
+            <button type="button" onClick={handleNextMonth} className={styles.monthButton} aria-label="Mês seguinte">
+              <ChevronRightIcon size={16} />
             </button>
           </div>
 
           {showPicker && (
-            <div className={styles.pickerPopover}>
+            <div className={styles.monthPickerDropdown}>
               <div className={styles.pickerHeader}>
-                <button onClick={() => setYear((y) => y - 1)}>◀</button>
+                <button type="button" onClick={() => setYear((y) => y - 1)} aria-label="Ano anterior">
+                  <ChevronLeftIcon size={14} />
+                </button>
                 <span>{year}</span>
-                <button onClick={() => setYear((y) => y + 1)}>▶</button>
+                <button type="button" onClick={() => setYear((y) => y + 1)} aria-label="Próximo ano">
+                  <ChevronRightIcon size={14} />
+                </button>
               </div>
               <div className={styles.pickerGrid}>
                 {months.map((m) => (
                   <button
+                    type="button"
                     key={m.value}
-                    className={`${styles.pickerMonthBtn} ${m.value === month ? styles.active : ''}`}
+                    className={`${styles.pickerMonth} ${m.value === month ? styles.pickerMonthActive : ''}`}
                     onClick={() => {
                       setMonth(m.value)
                       setShowPicker(false)
@@ -151,35 +157,35 @@ export function Dashboard() {
 
       {summary && !loading && (
         <>
-          <div className={styles.cardsGrid}>
-            <div className={styles.card}>
-              <div className={styles.cardTitle}>Saldo Mensal</div>
-              <div className={`${styles.cardValue} ${summary.balance >= 0 ? styles.income : styles.expense}`}>
+          <div className={styles.grid}>
+            <div className={styles.cardFocal}>
+              <div className={styles.cardLabel}>Saldo do Mês</div>
+              <div className={`${styles.cardValue} tabular-nums ${summary.balance >= 0 ? styles.incomeText : styles.expenseText}`}>
                 {formatCurrency(summary.balance)}
               </div>
             </div>
 
             <div className={styles.card}>
-              <div className={styles.cardTitle}>Receitas (Entradas)</div>
-              <div className={`${styles.cardValue} ${styles.income}`}>
+              <div className={styles.cardLabel}>Receitas (Entradas)</div>
+              <div className={`${styles.cardValue} tabular-nums ${styles.incomeText}`}>
                 {formatCurrency(summary.total_income)}
               </div>
             </div>
 
             <div className={styles.card}>
-              <div className={styles.cardTitle}>Despesas (Saídas)</div>
-              <div className={`${styles.cardValue} ${styles.expense}`}>
+              <div className={styles.cardLabel}>Despesas (Saídas)</div>
+              <div className={`${styles.cardValue} tabular-nums ${styles.expenseText}`}>
                 {formatCurrency(summary.total_expenses)}
               </div>
             </div>
           </div>
 
-          <div className={styles.card} style={{ marginBottom: 32 }}>
-            <div className={styles.cardTitle}>Metas e Economias (Caixinha)</div>
-            <div className={styles.cardValue} style={{ color: 'var(--text-primary)' }}>
+          <div className={styles.card}>
+            <div className={styles.cardLabel}>Metas e Economias (Caixinha)</div>
+            <div className={`${styles.cardValue} tabular-nums ${styles.brandText}`}>
               {formatCurrency(summary.savings_amount)}
             </div>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginTop: 8 }}>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
               Valor acumulado total para os objetivos deste grupo.
             </p>
           </div>

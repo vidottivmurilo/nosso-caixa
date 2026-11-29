@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { apiFetch } from '../services/api'
 import { useAuthStore } from '../store/useAuthStore'
+import { ThemeToggle } from '../components/ui/ThemeToggle'
 import styles from './Auth.module.css'
 
 export function Login() {
@@ -47,6 +48,7 @@ export function Login() {
 
   return (
     <div className={styles.container}>
+      <ThemeToggle className={styles.themeFloat} />
       <div className={styles.card}>
         <div className={styles.header}>
           <h1>Bem-vindo de volta</h1>

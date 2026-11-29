@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { apiFetch } from '../services/api'
+import { ThemeToggle } from '../components/ui/ThemeToggle'
 import styles from './Auth.module.css'
 
 export function ForgotPassword() {
@@ -37,6 +38,7 @@ export function ForgotPassword() {
 
   return (
     <div className={styles.container}>
+      <ThemeToggle className={styles.themeFloat} />
       <div className={styles.card}>
         <div className={styles.header}>
           <h1>Recuperar senha</h1>

@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { apiFetch } from '../services/api'
+import { ThemeToggle } from '../components/ui/ThemeToggle'
 import styles from './Auth.module.css'
 
 export function Register() {
@@ -39,6 +40,7 @@ export function Register() {
 
   return (
     <div className={styles.container}>
+      <ThemeToggle className={styles.themeFloat} />
       <div className={styles.card}>
         <div className={styles.header}>
           <h1>Criar nova conta</h1>

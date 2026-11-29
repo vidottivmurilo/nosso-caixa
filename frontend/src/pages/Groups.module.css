@@ -146,8 +146,14 @@
   border-radius: var(--radius-sm);
 }
 
+.cardActions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
 .selectBtn {
-  width: 100%;
+  flex: 1;
   padding: 9px 12px;
   border-radius: var(--radius-md);
   background: var(--bg-surface-alt);
@@ -157,6 +163,23 @@
 }
 
 .selectBtn:hover {
+  background: var(--brand);
+  color: var(--brand-contrast);
+}
+
+.inviteBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 12px;
+  border-radius: var(--radius-md);
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.inviteBtn:hover {
   background: var(--brand);
   color: var(--brand-contrast);
 }

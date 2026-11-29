@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, Link, useSearchParams } from 'react-router-dom'
 import { apiFetch } from '../services/api'
+import { ThemeToggle } from '../components/ui/ThemeToggle'
 import styles from './Auth.module.css'
 
 export function VerifyEmail() {
@@ -74,6 +75,7 @@ export function VerifyEmail() {
 
   return (
     <div className={styles.container}>
+      <ThemeToggle className={styles.themeFloat} />
       <div className={styles.card}>
         <div className={styles.header}>
           <h1>Verificar E-mail</h1>

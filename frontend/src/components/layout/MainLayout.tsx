@@ -1,5 +1,6 @@
 import React from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { NavLink, Navigate, Outlet } from 'react-router-dom'
+import { useAuthStore } from '@/store/useAuthStore'
 import { Sidebar } from './Sidebar'
 import { Navbar } from './Navbar'
 import {
@@ -18,6 +19,12 @@ const MOBILE_NAV = [
 ]
 
 export const MainLayout: React.FC = () => {
+  const { token } = useAuthStore()
+
+  if (!token) {
+    return <Navigate to="/login" replace />
+  }
+
   return (
     <div className={styles.shell}>
       <Sidebar />
