@@ -23,6 +23,13 @@ vi.mock('jsonwebtoken', () => ({
     }
 }));
 
+// Mock do EmailService para não disparar SMTP real nos testes
+vi.mock('../services/emailService.js', () => ({
+    EmailService: {
+        sendVerificationEmail: vi.fn().mockResolvedValue(undefined)
+    }
+}));
+
 function mockResponse() {
     return {
         status: vi.fn().mockReturnThis(),
@@ -85,16 +92,18 @@ describe('Testes Unitários do AuthController', () => {
 
         // E-mail não existe no banco
         prismaMock.user.findUnique.mockResolvedValue(null as any);
-        // Prisma cria o usuário
+        // Prisma cria o usuário e o token de verificação
         const fakeUser = { id: 'u-novo', name: 'Murilo', email: 'novo@email.com', password_hash: 'hash_falso_12345' };
         prismaMock.user.create.mockResolvedValue(fakeUser as any);
+        prismaMock.userToken.create.mockResolvedValue({ id: 'tok-1' } as any);
 
         await AuthController.register(req, res);
 
         expect(prismaMock.user.create).toHaveBeenCalled();
+        expect(prismaMock.userToken.create).toHaveBeenCalled();
         expect(res.status).toHaveBeenCalledWith(201);
         expect(res.json).toHaveBeenCalledWith({
-            message: 'Usuário criado com sucesso!',
+            message: 'Usuário criado com sucesso. Verifique seu e-mail!',
             user: { id: 'u-novo', name: 'Murilo', email: 'novo@email.com' }
         });
     });
@@ -117,7 +126,7 @@ describe('Testes Unitários do AuthController', () => {
         const req = { body: { email: "murilo@email.com", password: "senha_errada" } } as Request;
         const res = mockResponse();
 
-        const fakeUser = { id: 'u1', name: 'Murilo', email: 'murilo@email.com', password_hash: 'hash_real' };
+        const fakeUser = { id: 'u1', name: 'Murilo', email: 'murilo@email.com', password_hash: 'hash_real', is_email_verified: true };
         prismaMock.user.findUnique.mockResolvedValue(fakeUser as any);
 
         // Importamos o bcrypt mockado para controlar o resultado do compare
@@ -134,7 +143,7 @@ describe('Testes Unitários do AuthController', () => {
         const req = { body: { email: "murilo@email.com", password: "123456" } } as Request;
         const res = mockResponse();
 
-        const fakeUser = { id: 'u1', name: 'Murilo', email: 'murilo@email.com', password_hash: 'hash_real' };
+        const fakeUser = { id: 'u1', name: 'Murilo', email: 'murilo@email.com', password_hash: 'hash_real', is_email_verified: true };
         prismaMock.user.findUnique.mockResolvedValue(fakeUser as any);
 
         const bcrypt = await import('bcryptjs');

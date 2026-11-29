@@ -95,8 +95,8 @@ describe('Testes Unitários do GroupController', () => {
         expect(prismaMock.userGroup.findMany).toHaveBeenCalled();
         expect(res.status).toHaveBeenCalledWith(200);
         expect(res.json).toHaveBeenCalledWith([
-            { id: 'g1', name: 'Família', created_at: new Date('2026-01-01'), my_role: 'OWNER' },
-            { id: 'g2', name: 'Amigos', created_at: new Date('2026-02-01'), my_role: 'MEMBER' }
+            { id: 'g1', name: 'Família', created_at: new Date('2026-01-01'), role: 'OWNER' },
+            { id: 'g2', name: 'Amigos', created_at: new Date('2026-02-01'), role: 'MEMBER' }
         ]);
     });
 
@@ -200,8 +200,8 @@ describe('Testes Unitários do GroupController', () => {
         const res = mockResponse();
 
         const fakeInvites = [
-            { group: { id: 'g1', name: 'Família' } },
-            { group: { id: 'g2', name: 'Trabalho' } }
+            { id: 'inv1', status: 'PENDING', group: { id: 'g1', name: 'Família' } },
+            { id: 'inv2', status: 'PENDING', group: { id: 'g2', name: 'Trabalho' } }
         ];
         prismaMock.userGroup.findMany.mockResolvedValue(fakeInvites as any);
 
@@ -209,8 +209,8 @@ describe('Testes Unitários do GroupController', () => {
 
         expect(res.status).toHaveBeenCalledWith(200);
         expect(res.json).toHaveBeenCalledWith([
-            { group_id: 'g1', group_name: 'Família' },
-            { group_id: 'g2', group_name: 'Trabalho' }
+            { id: 'inv1', status: 'PENDING', group: { id: 'g1', name: 'Família' } },
+            { id: 'inv2', status: 'PENDING', group: { id: 'g2', name: 'Trabalho' } }
         ]);
     });
 
