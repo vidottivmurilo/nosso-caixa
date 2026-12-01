@@ -225,7 +225,7 @@
                                     "group_id": { "type": "string", "format": "uuid" },
                                     "category_id": { "type": "string", "format": "uuid" },
                                     "total_amount": { "type": "number", "example": 1000 },
-                                    "installments_count": { "type": "integer", "example": 10 },
+                                    "installments_count": { "type": "integer", "minimum": 2, "maximum": 120, "example": 10 },
                                     "start_date": { "type": "string", "format": "date-time" },
                                     "description": { "type": "string", "example": "Geladeira nova" }
                                 }

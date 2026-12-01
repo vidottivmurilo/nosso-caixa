@@ -44,6 +44,26 @@ describe('Testes Unitários do InstallmentController', () => {
         expect(res.status).toHaveBeenCalledWith(400);
     });
 
+    test('createInstallment: Deve retornar 400 se installments_count passar do teto', async () => {
+        const req = {
+            userId: 'user1',
+            body: {
+                group_id: '123e4567-e89b-12d3-a456-426614174000',
+                category_id: '123e4567-e89b-12d3-a456-426614174001',
+                total_amount: 1000,
+                installments_count: 121,
+                start_date: '2026-08-10T00:00:00Z',
+                description: 'Geladeira'
+            }
+        } as unknown as AuthRequest;
+        const res = mockResponse();
+
+        await InstallmentController.createInstallment(req, res);
+
+        expect(res.status).toHaveBeenCalledWith(400);
+        expect(prismaMock.$transaction).not.toHaveBeenCalled();
+    });
+
     test('createInstallment: Deve retornar 403 se o usuário não for membro do grupo', async () => {
         const req = {
             userId: 'user1',

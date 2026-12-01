@@ -14,7 +14,7 @@ export class InstallmentController {
                 group_id: z.string().uuid(),
                 category_id: z.string().uuid(),
                 total_amount: z.number().positive("O valor total deve ser positivo"),
-                installments_count: z.number().int().min(2, "O parcelamento deve ter no mínimo 2 parcelas"),
+                installments_count: z.number().int().min(2, "O parcelamento deve ter no mínimo 2 parcelas").max(120, "O parcelamento deve ter no máximo 120 parcelas"),
                 start_date: z.string().datetime(),
                 description: z.string().min(1, "A descrição é obrigatória")
             });
