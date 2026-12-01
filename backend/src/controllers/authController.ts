@@ -40,6 +40,7 @@ export class AuthController {
             await prisma.userToken.create({
                 data: {
                     token: code,
+                    type: 'EMAIL_VERIFY',
                     user_id: user.id,
                     expires_at: new Date(Date.now() + 15 * 60 * 1000)
                 }
@@ -117,6 +118,7 @@ export class AuthController {
                 where: {
                     user_id: user.id,
                     token: data.code,
+                    type: 'EMAIL_VERIFY',
                     expires_at: { gt: new Date() } // Somente se não expirou
                 }
             });
@@ -161,7 +163,7 @@ export class AuthController {
             }
 
             await prisma.userToken.deleteMany({
-                where: { user_id: user.id }
+                where: { user_id: user.id, type: 'EMAIL_VERIFY' }
             });
 
             const code = Math.floor(100000 + Math.random() * 900000).toString();
@@ -169,6 +171,7 @@ export class AuthController {
             await prisma.userToken.create({
                 data: {
                     token: code,
+                    type: 'EMAIL_VERIFY',
                     user_id: user.id,
                     expires_at: new Date(Date.now() + 15 * 60 * 1000)
                 }
@@ -199,9 +202,9 @@ export class AuthController {
                 return res.status(200).json({ message: 'Se o e-mail existir, você receberá um código.' });
             }
 
-            // Deleta tokens antigos
+            // Deleta apenas tokens de reset antigos (não invalida verificação de e-mail)
             await prisma.userToken.deleteMany({
-                where: { user_id: user.id }
+                where: { user_id: user.id, type: 'PASSWORD_RESET' }
             });
 
             // Gera e salva novo token de 6 dígitos
@@ -210,6 +213,7 @@ export class AuthController {
             await prisma.userToken.create({
                 data: {
                     token: code,
+                    type: 'PASSWORD_RESET',
                     user_id: user.id,
                     expires_at: new Date(Date.now() + 15 * 60 * 1000)
                 }
@@ -248,6 +252,7 @@ export class AuthController {
                 where: {
                     user_id: user.id,
                     token: data.code,
+                    type: 'PASSWORD_RESET',
                     expires_at: { gt: new Date() } // Token ainda não expirou
                 }
             });
