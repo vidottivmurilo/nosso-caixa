@@ -63,6 +63,11 @@ describe('Testes Unitários do InstallmentController', () => {
         await InstallmentController.createInstallment(req, res);
 
         expect(res.status).toHaveBeenCalledWith(403);
+        expect(prismaMock.userGroup.findFirst).toHaveBeenCalledWith(
+            expect.objectContaining({
+                where: expect.objectContaining({ status: 'ACCEPTED' })
+            })
+        );
     });
 
     test('createInstallment: Deve retornar 201 e criar Installment + N Transactions (Batch)', async () => {
