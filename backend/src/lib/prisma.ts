@@ -9,13 +9,19 @@ const sslDisabled =
     dbUrl.searchParams.get('ssl')?.toLowerCase() === 'false' ||
     dbUrl.searchParams.get('sslmode')?.toLowerCase() === 'disabled';
 
+if (process.env.NODE_ENV === 'production' && sslDisabled) {
+    throw new Error('DATABASE_SSL não pode ser desabilitado em produção');
+}
+
 const adapter = new PrismaMariaDb({
     host: dbUrl.hostname,
     port: parseInt(dbUrl.port || '3306'),
     user: dbUrl.username,
     password: decodeURIComponent(dbUrl.password),
     database: dbUrl.pathname.replace('/', ''),
-    allowPublicKeyRetrieval: true,
+    // Fora de produção mantemos o retrieval para MySQL local sem TLS.
+    // Em produção ele fica desabilitado para não expor credenciais a MitM.
+    ...(process.env.NODE_ENV === 'production' ? {} : { allowPublicKeyRetrieval: true }),
     ...(sslDisabled ? {} : { ssl: { rejectUnauthorized: true } })
 });
 
