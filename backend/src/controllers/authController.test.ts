@@ -139,6 +139,16 @@ describe('Testes Unitários do AuthController', () => {
         expect(res.json).toHaveBeenCalledWith({ error: 'Senha incorreta' });
     });
 
+    test('login: Deve retornar 400 com payload inválido (Zod)', async () => {
+        const req = { body: { email: "nao-e-email", password: "" } } as Request;
+        const res = mockResponse();
+
+        await AuthController.login(req, res);
+
+        expect(res.status).toHaveBeenCalledWith(400);
+        expect(res.json).toHaveBeenCalled();
+    });
+
     test('login: Deve retornar 200 com token ao fazer login com sucesso', async () => {
         const req = { body: { email: "murilo@email.com", password: "123456" } } as Request;
         const res = mockResponse();

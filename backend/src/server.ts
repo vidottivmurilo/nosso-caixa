@@ -20,6 +20,15 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const port = 3000;
 
+// Rate limiting atrás de proxy reverso (Render/Railway/Vercel/etc.).
+// Defina TRUST_PROXY com o número de hops (ex.: "1"). Evite "true" em produção:
+// ele confia em qualquer X-Forwarded-For e permite spoof de IP.
+const trustProxy = process.env.TRUST_PROXY;
+if (trustProxy) {
+    const hops = Number(trustProxy);
+    app.set('trust proxy', Number.isNaN(hops) ? trustProxy : hops);
+}
+
 app.use(cors());
 app.use(express.json());
 

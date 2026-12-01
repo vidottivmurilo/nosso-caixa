@@ -60,10 +60,15 @@ export class AuthController {
 
     static async login(req: Request, res: Response): Promise<any> {
         try {
-            const { email, password } = req.body;
+            const loginSchema = z.object({
+                email: z.string().email("Formato de e-mail inválido"),
+                password: z.string().min(1, "A senha é obrigatória")
+            });
+
+            const data = loginSchema.parse(req.body);
 
             const user = await prisma.user.findUnique({
-                where: { email }
+                where: { email: data.email }
             });
 
             if (!user) {
@@ -74,7 +79,7 @@ export class AuthController {
                 return res.status(403).json({ error: 'Sua conta ainda não foi ativada. Verifique seu e-mail.' });
             }
 
-            const isValidPassword = await bcrypt.compare(password, user.password_hash);
+            const isValidPassword = await bcrypt.compare(data.password, user.password_hash);
 
             if (!isValidPassword) {
                 return res.status(401).json({ error: 'Senha incorreta' });
@@ -90,8 +95,11 @@ export class AuthController {
                 user: { id: user.id, name: user.name, email: user.email }
             });
 
-        } catch (error) {
+        } catch (error: any) {
             console.error("ERRO NO LOGIN:", error);
+            if (error?.issues) {
+                return res.status(400).json({ error: error.issues });
+            }
             return res.status(500).json({ error: 'Erro interno no servidor' });
         }
     }

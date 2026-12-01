@@ -1,7 +1,10 @@
 import { Router } from 'express';
 import { AuthController } from '../controllers/authController.js';
+import { authLimiter } from '../middlewares/rateLimitMiddleware.js';
 
 const authRoutes = Router();
+
+authRoutes.use(authLimiter);
 
 authRoutes.post('/register', AuthController.register);
 authRoutes.post('/login', AuthController.login);
