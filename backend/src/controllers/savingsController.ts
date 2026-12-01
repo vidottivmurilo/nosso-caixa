@@ -20,7 +20,7 @@ export class SavingsController {
 
             // Valida permissão
             const userInGroup = await prisma.userGroup.findFirst({
-                where: { user_id: userId, group_id: groupId }
+                where: { user_id: userId, group_id: groupId, status: 'ACCEPTED' }
             });
 
             if (!userInGroup) {
@@ -53,7 +53,7 @@ export class SavingsController {
             if (!userId) return res.status(401).json({ error: 'Usuário não autenticado' });
 
             const userInGroup = await prisma.userGroup.findFirst({
-                where: { user_id: userId, group_id: groupId }
+                where: { user_id: userId, group_id: groupId, status: 'ACCEPTED' }
             });
 
             if (!userInGroup) {

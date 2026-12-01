@@ -90,7 +90,8 @@ export class GroupController {
                 where: {
                     user_id: userId,
                     group_id: groupId,
-                    role: 'OWNER'
+                    role: 'OWNER',
+                    status: 'ACCEPTED'
                 }
             });
 

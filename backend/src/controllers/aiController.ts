@@ -20,7 +20,7 @@ export class AiController {
 
             // 1. Verifica permissão no grupo
             const userInGroup = await prisma.userGroup.findFirst({
-                where: { user_id: userId, group_id: data.group_id }
+                where: { user_id: userId, group_id: data.group_id, status: 'ACCEPTED' }
             });
 
             if (!userInGroup) {

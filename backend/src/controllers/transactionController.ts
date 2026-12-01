@@ -23,7 +23,7 @@ export class TransactionController {
 
             // Verifica se o usuário é membro do grupo
             const userInGroup = await prisma.userGroup.findFirst({
-                where: { user_id: userId, group_id: data.group_id }
+                where: { user_id: userId, group_id: data.group_id, status: 'ACCEPTED' }
             });
 
             if (!userInGroup) {
@@ -71,7 +71,7 @@ export class TransactionController {
 
             // Verifica permissão no grupo
             const userInGroup = await prisma.userGroup.findFirst({
-                where: { user_id: userId, group_id: groupId }
+                where: { user_id: userId, group_id: groupId, status: 'ACCEPTED' }
             });
 
             if (!userInGroup) {
@@ -125,7 +125,7 @@ export class TransactionController {
 
             // Verifica se o usuário pertence ao grupo da transação
             const userInGroup = await prisma.userGroup.findFirst({
-                where: { user_id: userId, group_id: transaction.group_id }
+                where: { user_id: userId, group_id: transaction.group_id, status: 'ACCEPTED' }
             });
 
             if (!userInGroup) {

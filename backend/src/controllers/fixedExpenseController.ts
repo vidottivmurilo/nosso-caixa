@@ -22,7 +22,7 @@ export class FixedExpenseController {
 
             // Verifica permissão no grupo
             const userInGroup = await prisma.userGroup.findFirst({
-                where: { user_id: userId, group_id: data.group_id }
+                where: { user_id: userId, group_id: data.group_id, status: 'ACCEPTED' }
             });
 
             if (!userInGroup) {
@@ -67,7 +67,7 @@ export class FixedExpenseController {
             if (!userId) return res.status(401).json({ error: 'Usuário não autenticado' });
 
             const userInGroup = await prisma.userGroup.findFirst({
-                where: { user_id: userId, group_id: groupId }
+                where: { user_id: userId, group_id: groupId, status: 'ACCEPTED' }
             });
 
             if (!userInGroup) {
@@ -94,7 +94,7 @@ export class FixedExpenseController {
             if (!userId) return res.status(401).json({ error: 'Usuário não autenticado' });
 
             const userInGroup = await prisma.userGroup.findFirst({
-                where: { user_id: userId, group_id: groupId }
+                where: { user_id: userId, group_id: groupId, status: 'ACCEPTED' }
             });
 
             if (!userInGroup) {
