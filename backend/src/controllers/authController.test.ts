@@ -74,7 +74,7 @@ describe('Testes Unitários do AuthController', () => {
         expect(res.status).toHaveBeenCalledWith(400);
     });
 
-    test('register: Deve retornar 400 se o e-mail já estiver em uso', async () => {
+    test('register: Deve responder de forma neutra se o e-mail já estiver em uso', async () => {
         const req = { body: { name: "Murilo", email: "existente@email.com", password: "123456" } } as Request;
         const res = mockResponse();
 
@@ -82,8 +82,11 @@ describe('Testes Unitários do AuthController', () => {
 
         await AuthController.register(req, res);
 
-        expect(res.status).toHaveBeenCalledWith(400);
-        expect(res.json).toHaveBeenCalledWith({ error: 'Este e-mail já está em uso.' });
+        expect(res.status).toHaveBeenCalledWith(201);
+        expect(res.json).toHaveBeenCalledWith({
+            message: 'Se este e-mail puder ser cadastrado, enviaremos as instruções de verificação.'
+        });
+        expect(prismaMock.user.create).not.toHaveBeenCalled();
     });
 
     test('register: Deve retornar 201 ao criar usuário com sucesso', async () => {
@@ -103,8 +106,7 @@ describe('Testes Unitários do AuthController', () => {
         expect(prismaMock.userToken.create).toHaveBeenCalled();
         expect(res.status).toHaveBeenCalledWith(201);
         expect(res.json).toHaveBeenCalledWith({
-            message: 'Usuário criado com sucesso. Verifique seu e-mail!',
-            user: { id: 'u-novo', name: 'Murilo', email: 'novo@email.com' }
+            message: 'Se este e-mail puder ser cadastrado, enviaremos as instruções de verificação.'
         });
     });
 
@@ -119,7 +121,7 @@ describe('Testes Unitários do AuthController', () => {
         await AuthController.login(req, res);
 
         expect(res.status).toHaveBeenCalledWith(401);
-        expect(res.json).toHaveBeenCalledWith({ error: 'E-mail incorreto' });
+        expect(res.json).toHaveBeenCalledWith({ error: 'E-mail ou senha incorretos' });
     });
 
     test('login: Deve retornar 401 se a senha estiver errada', async () => {
@@ -136,7 +138,7 @@ describe('Testes Unitários do AuthController', () => {
         await AuthController.login(req, res);
 
         expect(res.status).toHaveBeenCalledWith(401);
-        expect(res.json).toHaveBeenCalledWith({ error: 'Senha incorreta' });
+        expect(res.json).toHaveBeenCalledWith({ error: 'E-mail ou senha incorretos' });
     });
 
     test('login: Deve retornar 200 com token ao fazer login com sucesso', async () => {
