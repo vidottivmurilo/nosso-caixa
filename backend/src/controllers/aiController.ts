@@ -113,7 +113,7 @@ O JSON deve seguir EXATAMENTE esta estrutura:
                 type: z.enum(['INCOME', 'EXPENSE']),
                 category: z.string(),
                 is_installment: z.boolean(),
-                installments_count: z.number().nullable().optional(),
+                installments_count: z.number().int().max(120, "O parcelamento deve ter no máximo 120 parcelas").nullable().optional(),
                 date: z.string()
             });
 
