@@ -127,13 +127,19 @@ model Savings {
 }
 
 model UserToken {
-  id         String   @id @default(uuid())
+  id         String        @id @default(uuid())
   token      String
+  type       UserTokenType @default(EMAIL_VERIFY)
   user_id    String
   expires_at DateTime
-  created_at DateTime @default(now())
+  created_at DateTime      @default(now())
 
-  user       User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  user       User          @relation(fields: [user_id], references: [id], onDelete: Cascade)
 
   @@map("user_tokens")
+}
+
+enum UserTokenType {
+  EMAIL_VERIFY
+  PASSWORD_RESET
 }
