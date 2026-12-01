@@ -21,8 +21,11 @@ export class AuthController {
                 where: { email: data.email }
             });
 
+            const GENERIC_REGISTER_MESSAGE = 'Se este e-mail puder ser cadastrado, enviaremos as instruções de verificação.';
+
             if (userExists) {
-                return res.status(400).json({ error: 'Este e-mail já está em uso.' });
+                // Resposta idêntica ao sucesso para não revelar existência da conta
+                return res.status(201).json({ message: GENERIC_REGISTER_MESSAGE });
             }
 
             const hashedPassword = await bcrypt.hash(data.password, 10);
@@ -47,10 +50,7 @@ export class AuthController {
 
             await EmailService.sendVerificationEmail(user.email, code);
 
-            return res.status(201).json({
-                message: 'Usuário criado com sucesso. Verifique seu e-mail!',
-                user: { id: user.id, name: user.name, email: user.email }
-            });
+            return res.status(201).json({ message: GENERIC_REGISTER_MESSAGE });
 
         } catch (error: any) {
             console.error("ERRO NO CADASTRO:", error);
@@ -67,17 +67,18 @@ export class AuthController {
             });
 
             if (!user) {
-                return res.status(401).json({ error: 'E-mail incorreto' });
-            }
-
-            if (!user.is_email_verified) {
-                return res.status(403).json({ error: 'Sua conta ainda não foi ativada. Verifique seu e-mail.' });
+                return res.status(401).json({ error: 'E-mail ou senha incorretos' });
             }
 
             const isValidPassword = await bcrypt.compare(password, user.password_hash);
 
             if (!isValidPassword) {
-                return res.status(401).json({ error: 'Senha incorreta' });
+                return res.status(401).json({ error: 'E-mail ou senha incorretos' });
+            }
+
+            // Só revela o estado de verificação para quem comprovou a senha
+            if (!user.is_email_verified) {
+                return res.status(403).json({ error: 'Sua conta ainda não foi ativada. Verifique seu e-mail.' });
             }
 
             const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET as string, {
@@ -110,7 +111,7 @@ export class AuthController {
             });
 
             if (!user) {
-                return res.status(400).json({ error: 'Usuário não encontrado' });
+                return res.status(400).json({ error: 'Código inválido ou expirado' });
             }
 
             const tokenRecord = await prisma.userToken.findFirst({
@@ -152,12 +153,11 @@ export class AuthController {
 
             const user = await prisma.user.findUnique({ where: { email } });
 
-            if (!user) {
-                return res.status(400).json({ error: 'Usuário não encontrado' });
-            }
+            const GENERIC_RESEND_MESSAGE = 'Se a conta existir e estiver pendente de verificação, enviaremos um novo código.';
 
-            if (user.is_email_verified) {
-                return res.status(400).json({ error: 'Esta conta já foi ativada. Você pode fazer login.' });
+            // Resposta neutra para não revelar existência/estado da conta
+            if (!user || user.is_email_verified) {
+                return res.status(200).json({ message: GENERIC_RESEND_MESSAGE });
             }
 
             await prisma.userToken.deleteMany({
@@ -176,7 +176,7 @@ export class AuthController {
 
             await EmailService.sendVerificationEmail(user.email, code);
 
-            return res.status(200).json({ message: 'Código reenviado com sucesso!' });
+            return res.status(200).json({ message: GENERIC_RESEND_MESSAGE });
 
         } catch (error) {
             console.error("ERRO NO REENVIO:", error);
@@ -241,7 +241,7 @@ export class AuthController {
             });
 
             if (!user) {
-                return res.status(400).json({ error: 'Usuário não encontrado' });
+                return res.status(400).json({ error: 'Código inválido ou expirado' });
             }
 
             const tokenRecord = await prisma.userToken.findFirst({

@@ -65,7 +65,7 @@ export function VerifyEmail() {
         throw new Error(data.error || data.message || 'Erro ao reenviar código')
       }
 
-      setSuccess('Código reenviado com sucesso! Verifique seu e-mail.')
+      setSuccess(data.message || 'Se a conta existir e estiver pendente de verificação, enviaremos um novo código.')
     } catch (err: any) {
       setError(err.message)
     } finally {
